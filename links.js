@@ -112,20 +112,6 @@ var links = [
         }
     },
     {
-        name: "Taple",
-        icon: "table_chart--outlined",
-        desc: "A pretty simple table app based on canvas",
-        url: "./proj/taple/index.html",
-        github: "https://github.com/for-the-zero/Taple",
-        slot: {
-            time: 9,
-            recommend: 980,
-            lang: "en",
-            ai: "enhance",
-            device: "both"
-        }
-    },
-    {
         name: "文本展示",
         icon: "smart_screen--outlined",
         desc: "将文本展示在屏幕上",
@@ -417,6 +403,48 @@ var links = [
             recommend: 555,
             lang: "zh",
             ai: "no",
+            device: "both"
+        }
+    },
+    {
+        name: "迷你沅沅",
+        icon: "smart_toy--outlined",
+        desc: "30M 小模型 MiniYuanYuan 纯前端版，WebGPU/WASM 双后端，权重内嵌",
+        url: "./vibe/webyuan/index.html",
+        github: null,
+        slot: {
+            time: 31,
+            recommend: 570,
+            lang: "zh",
+            ai: "based",
+            device: "both"
+        }
+    },
+    {
+        name: "Github Dir Download",
+        icon: "folder_code",
+        desc: "Github Directory Downloader with File System Access API / Github文件夹目录下载器，使用了File System Access API",
+        url: "./proj/gdd/index.html",
+        github: null,
+        slot: {
+            time: 32,
+            recommend: 940,
+            lang: "bith",
+            ai: "no",
+            device: "both"
+        }
+    },
+    {
+        name: "Taple2",
+        icon: "table_chart--outlined",
+        desc: "A pretty simple table app based on canvas",
+        url: "./vibe/taple2/index.html",
+        github: "https://github.com/for-the-zero/Taple",
+        slot: {
+            time: 33,
+            recommend: 980,
+            lang: "en",
+            ai: "enhance",
             device: "both"
         }
     },

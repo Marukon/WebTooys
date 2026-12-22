@@ -21,6 +21,14 @@ $('m3e-nav-bar').on('change',()=>{
     }
 });
 
+function pasteHtmlSource(e){
+    const cd = e.originalEvent && e.originalEvent.clipboardData;
+    if(!cd || !Array.from(cd.types).includes('text/html')) return;
+    e.preventDefault();
+    let html = cd.getData('text/html');
+    html = html.replace(/^[\s\S]*?<body[^>]*>/i,'').replace(/<\/body>[\s\S]*$/i,'');
+    document.execCommand('insertText',false,html);
+};
 const $q_rt = $('.content.quick > div > :nth-child(2) > input');
 const $q_text = $('.content.quick > div > :nth-child(3) > input');
 const $q_preview = $('.quick-preview');
@@ -182,6 +190,7 @@ $w_btn.on('click',()=>{
 $w_editor.attr('contenteditable','plaintext-only');
 $w_rt.prop('disabled',true);
 $w_btn.prop('disabled',true);
+$w_editor.on('paste',pasteHtmlSource);
 
 const $c_mode = $('#convert-modes');
 const $c_area = $('#convert-area');
@@ -217,3 +226,4 @@ $c_btn.on('click',()=>{
 $c_copy.on('click',()=>{
     navigator.clipboard.writeText($c_area.val());
 });
+$c_area.on('paste',pasteHtmlSource);
