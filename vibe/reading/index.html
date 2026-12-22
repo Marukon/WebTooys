@@ -3,86 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>速读器 Speed Reader - 在线 RSVP 快速阅读</title>
-    <meta name="description" content="速读器 Speed Reader 支持 TXT、EPUB 导入的逐词/RSVP 快速阅读工具，可调阅读速度（100-1000 词/分）、自定义配色，纯前端离线。">
-    <meta name="keywords" content="速读,RSVP,快速阅读,逐词阅读,阅读器,EPUB阅读">
-    <link rel="preconnect" href="https://cdn.jsdmirror.com" crossorigin>
-    <link rel="stylesheet" href="./index.css">
-    <script defer src="https://cloud.umami.is/script.js" data-website-id="8a96c320-b541-482f-acd4-6fc1b3ec22dc"></script>
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://t.ftz.is-a.dev/vibe/reading/index.html">
-    <meta property="og:title" content="速读器 Speed Reader - 在线 RSVP 快速阅读">
-    <meta property="og:description" content="速读器 Speed Reader 支持 TXT、EPUB 导入的逐词/RSVP 快速阅读工具，可调阅读速度（100-1000 词/分）、自定义配色，纯前端离线。">
-    <meta name="twitter:card" content="summary_large_image">
-    <link rel="canonical" href="https://t.ftz.is-a.dev/vibe/reading/index.html">
-    <script type="module" async defer src="../../wtball.js"></script>
+    <title>速读器 · Speed Reader</title>
+    <meta name="description" content="RSVP 快速阅读器：导入 TXT / EPUB，逐词显示或 RSVP 模式，专注高效阅读。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f0f13'/><circle cx='16' cy='16' r='5' fill='%23e0434b'/></svg>">
+    <link rel="stylesheet" href="index.css">
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="YOUR-WEBSITE-ID"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script defer src="index.js"></script>
 </head>
 <body>
     <div id="app">
-        <div id="setup-panel">
-            <h1>速读器</h1>
-            
-            <div class="input-section">
-                <textarea id="text-input" placeholder="在此输入文本，或导入文件..."></textarea>
-                <div class="file-actions">
-                    <label for="file-input" class="btn-file">
-                        导入 TXT / EPUB
-                        <input type="file" id="file-input" accept=".txt,.epub">
-                    </label>
-                </div>
-            </div>
+        <main id="setup-panel">
+            <header class="site-header">
+                <h1>速读器</h1>
+                <p class="tagline">SPEED READER · RSVP</p>
+            </header>
 
-            <div class="settings-section">
-                <div class="setting-group">
-                    <label>阅读模式</label>
+            <section class="panel-section">
+                <div class="section-head">
+                    <span class="section-label">文本来源</span>
+                    <div class="source-tabs" role="tablist">
+                        <button class="source-tab active" data-source="text" role="tab">输入文本</button>
+                        <button class="source-tab" data-source="file" role="tab">导入文件</button>
+                    </div>
+                </div>
+
+                <div id="source-text" class="source-pane">
+                    <textarea id="text-input" placeholder="在此粘贴或输入要阅读的文本…" spellcheck="false"></textarea>
+                    <div class="pane-meta"><span id="text-count">0 词</span></div>
+                </div>
+
+                <div id="source-file" class="source-pane hidden">
+                    <div id="dropzone" tabindex="0" role="button" aria-label="导入 TXT 或 EPUB 文件">
+                        <p class="dz-title" id="dz-title">拖入文件，或点击选择</p>
+                        <p class="dz-sub">支持 .txt / .epub</p>
+                        <input type="file" id="file-input" accept=".txt,.epub" hidden>
+                    </div>
+                    <div id="file-card" class="hidden">
+                        <div class="file-info">
+                            <div class="file-badge" id="file-badge">TXT</div>
+                            <div class="file-meta">
+                                <div class="file-name" id="file-name"></div>
+                                <div class="file-stats" id="file-stats"></div>
+                            </div>
+                            <button id="file-remove" class="ghost-btn">移除</button>
+                        </div>
+                        <div id="chapter-panel" class="hidden">
+                            <div class="chapter-toolbar">
+                                <input type="search" id="chapter-filter" placeholder="筛选章节…">
+                                <button id="chapters-all" class="ghost-btn">全选</button>
+                                <button id="chapters-none" class="ghost-btn">清空</button>
+                            </div>
+                            <div id="chapter-list" role="group" aria-label="章节选择"></div>
+                            <div class="chapter-summary" id="chapter-summary"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section">
+                <div class="section-head">
+                    <span class="section-label">阅读设置</span>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-name">模式</span>
                     <div class="mode-selector">
                         <button class="mode-btn active" data-mode="word">逐词显示</button>
                         <button class="mode-btn" data-mode="rsvp">RSVP</button>
                     </div>
                 </div>
-
-                <div class="setting-group">
-                    <label>速度: <span id="speed-value">300</span> 词/分</label>
-                    <input type="range" id="speed-slider" min="100" max="1000" value="300" step="10">
+                <div class="setting-row">
+                    <span class="setting-name">速度</span>
+                    <div class="speed-field">
+                        <input type="range" id="speed-slider" min="60" max="10000" step="10" value="300">
+                        <span class="speed-readout"><b id="speed-value">300</b> 词/分</span>
+                    </div>
                 </div>
-
-                <div class="setting-group colors">
-                    <label>背景颜色</label>
-                    <input type="color" id="bg-color" value="#1a1a2e">
-                    <label>文字颜色</label>
-                    <input type="color" id="text-color" value="#eaeaea">
+                <div class="setting-row">
+                    <span class="setting-name">颜色</span>
+                    <div class="color-field">
+                        <label class="color-item">背景 <input type="color" id="bg-color" value="#0f0f13"></label>
+                        <label class="color-item">文字 <input type="color" id="text-color" value="#e8e6e1"></label>
+                        <button id="color-reset" class="ghost-btn">重置</button>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <button id="start-btn" class="btn-primary">开始阅读</button>
-        </div>
+            <button id="start-btn" class="primary-btn">开始阅读</button>
+            <p class="setup-hint">阅读中：空格 暂停 / 继续 · ← → 步进 · ↑ ↓ 调速 · Esc 退出</p>
+        </main>
 
-        <div id="reader-panel" class="hidden">
-            <div class="reader-controls">
-                <button id="pause-btn" class="control-btn">暂停</button>
-                <button id="stop-btn" class="control-btn">停止</button>
-            </div>
-            
-            <div class="progress-container">
-                <input type="range" id="progress-slider" min="0" max="100" value="0">
-                <span id="progress-text">0 / 0</span>
-            </div>
+        <main id="reader-panel" class="hidden">
+            <header class="reader-top">
+                <div class="reader-title" id="reader-title">输入文本</div>
+                <div class="reader-top-actions">
+                    <div class="mode-selector compact">
+                        <button class="mode-btn" data-mode="word">逐词</button>
+                        <button class="mode-btn" data-mode="rsvp">RSVP</button>
+                    </div>
+                    <button id="stop-btn" class="ghost-btn">退出</button>
+                </div>
+            </header>
 
             <div id="display-area">
-                <div id="word-display"></div>
-            </div>
-
-            <div class="reader-controls bottom">
-                <div class="speed-control">
-                    <label>速度</label>
-                    <input type="range" id="reader-speed" min="100" max="1000" value="300" step="10">
-                    <span id="reader-speed-value">300</span>
+                <div id="rsvp-view" class="hidden">
+                    <div class="focus-tick"></div>
+                    <div class="rsvp-word">
+                        <span class="before"></span><span class="orp"></span><span class="after"></span>
+                    </div>
+                    <div class="focus-tick"></div>
                 </div>
+                <div id="stream-view" class="hidden"><span id="stream-text"></span><span class="caret" aria-hidden="true"></span></div>
             </div>
-        </div>
-    </div>
 
-    <script src="https://cdn.jsdmirror.com/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script src="./index.js"></script>
+            <footer class="reader-bottom">
+                <div class="progress-row">
+                    <input type="range" id="progress-slider" min="0" max="0" value="0" aria-label="阅读进度">
+                    <span id="progress-text">0 / 0</span>
+                </div>
+                <div class="control-row">
+                    <button id="restart-btn" class="ghost-btn">重读</button>
+                    <button id="pause-btn" class="primary-btn pill">暂停</button>
+                    <div class="speed-field inline">
+                        <input type="range" id="reader-speed" min="60" max="10000" step="10" value="300" aria-label="阅读速度">
+                        <span class="speed-readout"><b id="reader-speed-value">300</b> 词/分</span>
+                    </div>
+                    <span id="time-left" class="time-left"></span>
+                </div>
+            </footer>
+        </main>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
